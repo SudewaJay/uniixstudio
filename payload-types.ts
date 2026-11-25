@@ -329,7 +329,6 @@ export interface Media {
    * Internal notes: source, licence, usage rights.
    */
   description?: string | null;
-  prefix?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -3478,7 +3477,6 @@ export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
   description?: T;
-  prefix?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
