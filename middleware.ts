@@ -23,7 +23,8 @@ export function middleware(req: NextRequest) {
   const ua = req.headers.get("user-agent") ?? "";
   if (BOT.test(ua)) return NextResponse.next();
 
-  const country = req.headers.get("x-vercel-ip-country");
+  // Vercel and Netlify each send their own geo header.
+  const country = req.headers.get("x-vercel-ip-country") ?? req.headers.get("x-country");
   const prefersFinnish = /^fi\b/i.test(req.headers.get("accept-language") ?? "");
 
   if (choice === "fi" || country === "FI" || prefersFinnish) {
