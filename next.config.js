@@ -96,14 +96,6 @@ const nextConfig = {
     // Console → Pages → "Not found (404)" surfaces additional legacy URLs.
     const permanent = true;
     return [
-      // Canonical host is www (see lib/content.ts). Vercel did this at the
-      // domain level; on Cloudflare both hosts reach the Worker, so redirect here.
-      {
-        source: "/:path*",
-        has: [{ type: "host", value: "uniixstudio.com" }],
-        destination: "https://www.uniixstudio.com/:path*",
-        permanent: true,
-      },
       // design.uniixstudio.com only serves pitches; anything else goes home.
       {
         source: `/:path((?!(?:${pitchSlugs})(?:/|$)).*)`,
