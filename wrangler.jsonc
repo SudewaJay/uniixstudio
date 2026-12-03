@@ -18,7 +18,8 @@
   "images": { "binding": "IMAGES" },
   "routes": [
     { "pattern": "www.uniixstudio.com", "custom_domain": true },
-    { "pattern": "uniixstudio.com", "custom_domain": true }
+    { "pattern": "uniixstudio.com", "custom_domain": true },
+    { "pattern": "design.uniixstudio.com", "custom_domain": true }
   ],
   "observability": { "enabled": true }
 }
