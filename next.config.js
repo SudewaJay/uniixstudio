@@ -18,17 +18,17 @@ const securityHeaders = [
 
 /**
  * Client pitch sites shared at design.uniixstudio.com/<slug>. Each pitch is
- * its own Vercel project built with NEXT_PUBLIC_BASE_PATH=/<slug> (and
+ * its own Cloudflare Worker (pitch-<slug>) built with NEXT_PUBLIC_BASE_PATH=/<slug> (and
  * trailing slashes, to match this site); we proxy to it by host.
  */
 const DESIGN_HOST = [{ type: "host", value: "design.uniixstudio.com" }];
 const PITCHES = {
-  tudawebrothers: "https://tudawe-pitch.vercel.app",
-  streetburgersl: "https://streetburger-pitch.vercel.app",
-  pressplaylk: "https://pressplay-pitch.vercel.app",
-  avenrahotels: "https://avenra-pitch.vercel.app",
-  samaiapp: "https://samai-pitch.vercel.app",
-  insideleadership: "https://insideleadership-pitch.vercel.app",
+  tudawebrothers: "https://pitch-tudawebrothers.unixxsj.workers.dev",
+  streetburgersl: "https://pitch-streetburgersl.unixxsj.workers.dev",
+  pressplaylk: "https://pitch-pressplaylk.unixxsj.workers.dev",
+  avenrahotels: "https://pitch-avenrahotels.unixxsj.workers.dev",
+  samaiapp: "https://pitch-samaiapp.unixxsj.workers.dev",
+  insideleadership: "https://pitch-insideleadership.unixxsj.workers.dev",
 };
 const pitchSlugs = Object.keys(PITCHES).join("|");
 
@@ -69,6 +69,9 @@ const nextConfig = {
     // AVIF first, WebP fallback. Next only negotiates formats the browser
     // advertises, so older clients still get WebP/JPEG.
     formats: ["image/avif", "image/webp"],
+    // Every quality value used by an <Image>. Required on Cloudflare: the
+    // OpenNext image handler rejects any quality not listed here (400).
+    qualities: [55, 60, 62, 64, 66, 70, 72, 74, 75, 78, 80, 82, 85],
     // Scoped to the CDNs actually in use — Cloudinary (next-cloudinary),
     // Vercel Blob (Payload uploads), Pexels (blog covers) and Vimeo thumbnails.
     // Avoid the "**" wildcard: it lets any origin proxy through the image
@@ -110,11 +113,13 @@ const nextConfig = {
   },
   async rewrites() {
     return {
-      beforeFiles: Object.entries(PITCHES).map(([slug, origin]) => ({
-        source: `/${slug}/:path*`,
-        has: DESIGN_HOST,
-        destination: `${origin}/${slug}/:path*`,
-      })),
+      beforeFiles: Object.entries(PITCHES).flatMap(([slug, origin]) => [
+        // The pitch home page gets its own rule: on Cloudflare (OpenNext) an
+        // empty :path* is left in the destination literally, so /<slug>/ would
+        // be proxied to "<origin>/<slug>/:path*" and 404.
+        { source: `/${slug}/`, has: DESIGN_HOST, destination: `${origin}/${slug}/` },
+        { source: `/${slug}/:path+`, has: DESIGN_HOST, destination: `${origin}/${slug}/:path+` },
+      ]),
     };
   },
 };

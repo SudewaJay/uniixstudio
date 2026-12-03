@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "uniixstudio",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // The ~23 MB bundle is mostly parse/compile time at Worker startup, which has
+  // a 1 s CPU limit; deploys were intermittently failing it. Minifying (names
+  // kept, keep_names defaults to true) cuts the script ~30% and startup with it.
+  "minify": true,
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "uniixstudio" }],
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "021ef4d3d3ad403aabe3fcae8a05f865" }],
+  "d1_databases": [
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "uniixstudio-tag-cache", "database_id": "1f9bd81b-f2b4-49dd-929d-88c9f34434d3" }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "8e63e7cebc044bdfb0afd3b165a29fb9" }],
+  "images": { "binding": "IMAGES" },
+  "routes": [
+    { "pattern": "www.uniixstudio.com", "custom_domain": true },
+    { "pattern": "uniixstudio.com", "custom_domain": true },
+    { "pattern": "design.uniixstudio.com", "custom_domain": true }
+  ],
+  "observability": { "enabled": true }
+}

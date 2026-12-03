@@ -132,8 +132,9 @@ export default async function RootLayout({
           locations={locations.map(({ slug, name }) => ({ slug, name }))}
         />
         <WhatsAppButton link={settings.whatsappLink} />
-        <Analytics />
-        <SpeedInsights />
+        {/* Vercel-only beacons; off elsewhere so they don't 404. */}
+        {process.env.VERCEL && <Analytics />}
+        {process.env.VERCEL && <SpeedInsights />}
         <ThirdPartyScripts analytics={settings.analytics} />
       </body>
     </html>
