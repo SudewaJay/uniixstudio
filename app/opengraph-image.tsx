@@ -1,7 +1,6 @@
 import { ImageResponse } from "next/og";
 import { site } from "@/lib/content";
 
-export const runtime = "edge";
 export const alt = "Uniix Studio — Creative Design & Digital Agency in Sri Lanka";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -79,6 +78,7 @@ export default async function OG() {
           <div
             style={{
               fontSize: 88,
+              display: "flex",
               lineHeight: 1.0,
               letterSpacing: "-0.03em",
               color: "#1A1410",
@@ -86,7 +86,7 @@ export default async function OG() {
               fontWeight: 500,
             }}
           >
-            Design.{" "}
+            Design.{"\u00a0"}
             <span
               style={{
                 background:
