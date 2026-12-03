@@ -6,14 +6,19 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "uniixstudio" }],
-  "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "uniixstudio-opennext-cache" }],
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "021ef4d3d3ad403aabe3fcae8a05f865" }],
   "d1_databases": [
-    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "uniixstudio-tag-cache", "database_id": "REPLACE_AFTER_CREATE" }
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "uniixstudio-tag-cache", "database_id": "1f9bd81b-f2b4-49dd-929d-88c9f34434d3" }
   ],
   "durable_objects": {
     "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  "hyperdrive": [{ "binding": "HYPERDRIVE", "id": "8e63e7cebc044bdfb0afd3b165a29fb9" }],
   "images": { "binding": "IMAGES" },
+  "routes": [
+    { "pattern": "www.uniixstudio.com", "custom_domain": true },
+    { "pattern": "uniixstudio.com", "custom_domain": true }
+  ],
   "observability": { "enabled": true }
 }

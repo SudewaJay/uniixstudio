@@ -69,6 +69,9 @@ const nextConfig = {
     // AVIF first, WebP fallback. Next only negotiates formats the browser
     // advertises, so older clients still get WebP/JPEG.
     formats: ["image/avif", "image/webp"],
+    // Every quality value used by an <Image>. Required on Cloudflare: the
+    // OpenNext image handler rejects any quality not listed here (400).
+    qualities: [55, 60, 62, 64, 66, 70, 72, 74, 75, 78, 80, 82, 85],
     // Scoped to the CDNs actually in use — Cloudinary (next-cloudinary),
     // Vercel Blob (Payload uploads), Pexels (blog covers) and Vimeo thumbnails.
     // Avoid the "**" wildcard: it lets any origin proxy through the image
@@ -93,6 +96,14 @@ const nextConfig = {
     // Console → Pages → "Not found (404)" surfaces additional legacy URLs.
     const permanent = true;
     return [
+      // Canonical host is www (see lib/content.ts). Vercel did this at the
+      // domain level; on Cloudflare both hosts reach the Worker, so redirect here.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "uniixstudio.com" }],
+        destination: "https://www.uniixstudio.com/:path*",
+        permanent: true,
+      },
       // design.uniixstudio.com only serves pitches; anything else goes home.
       {
         source: `/:path((?!(?:${pitchSlugs})(?:/|$)).*)`,

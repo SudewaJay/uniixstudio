@@ -1,4 +1,5 @@
 import { buildConfig } from 'payload'
+import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { BlocksFeature, CodeBlock, EXPERIMENTAL_TableFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
@@ -41,6 +42,15 @@ const dirname = path.dirname(filename)
 // True inside Cloudflare Workers (workerd), false in Node.
 const isCloudflareWorker =
   typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers"
+
+/** On Workers, connect through Hyperdrive (Cloudflare's Postgres pooler). */
+function databaseUrl(): string {
+  if (isCloudflareWorker) {
+    const env = getCloudflareContext().env as { HYPERDRIVE?: { connectionString: string } }
+    if (env.HYPERDRIVE) return env.HYPERDRIVE.connectionString
+  }
+  return process.env.DATABASE_URL || process.env.DATABASE_URI || process.env.POSTGRES_URL || ''
+}
 
 function requireSecret(): string {
   const secret = process.env.PAYLOAD_SECRET
@@ -124,7 +134,7 @@ export default buildConfig({
     migrationDir: path.resolve(dirname, 'migrations'),
     pool: {
       // Vercel/Neon provides DATABASE_URL; DATABASE_URI is Payload's convention.
-      connectionString: process.env.DATABASE_URL || process.env.DATABASE_URI || process.env.POSTGRES_URL || '',
+      connectionString: databaseUrl(),
       // Cloudflare Workers forbid reusing a socket across requests, so a pooled
       // connection hangs the next request. Never reuse a connection there.
       ...(isCloudflareWorker ? { maxUses: 1 } : {}),
