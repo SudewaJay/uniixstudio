@@ -4,6 +4,10 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // The ~23 MB bundle is mostly parse/compile time at Worker startup, which has
+  // a 1 s CPU limit; deploys were intermittently failing it. Minifying (names
+  // kept, keep_names defaults to true) cuts the script ~30% and startup with it.
+  "minify": true,
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "uniixstudio" }],
   "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "021ef4d3d3ad403aabe3fcae8a05f865" }],
