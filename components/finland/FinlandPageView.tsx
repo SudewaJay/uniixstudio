@@ -15,7 +15,6 @@ import JsonLd from "../JsonLd";
 import { site } from "@/lib/content";
 import type { Project } from "@/lib/projects";
 import { getProjects } from "@/lib/cms/projects";
-import { getFeaturedTestimonials, type TestimonialItem } from "@/lib/cms/content";
 import { breadcrumbSchema, schemaGraph } from "@/lib/schema";
 import {
   cld,
@@ -100,15 +99,14 @@ function collectProjects(lang: FiLang, allProjects: Project[]): FiProjects {
 }
 
 /**
- * Testimonials that already exist in the codebase — project MDX first, then
- * the site-wide list the homepage publishes. Quotes are never translated.
+ * Quotes attached to a named project's case study. The old site-wide list was
+ * removed: none of it was approved for use. Quotes are never translated.
  */
 function collectTestimonials(
   projects: FiProjects,
   allProjects: Project[],
-  testimonials: TestimonialItem[],
 ): FiTestimonial[] {
-  const fromProjects: FiTestimonial[] = allProjects.flatMap((p) =>
+  return allProjects.flatMap((p) =>
     p.testimonial && projects[p.slug]
       ? [
           {
@@ -120,13 +118,6 @@ function collectTestimonials(
         ]
       : [],
   );
-  const sitewide: FiTestimonial[] = testimonials.map((t) => ({
-    quote: t.quote,
-    name: t.name,
-    role: t.role,
-    context: [t.project, t.year].filter(Boolean).join(" · ") || undefined,
-  }));
-  return [...fromProjects, ...sitewide];
 }
 
 function finlandSchema(lang: FiLang, projects: FiProject[]) {
@@ -173,10 +164,10 @@ function finlandSchema(lang: FiLang, projects: FiProject[]) {
 
 export default async function FinlandPageView({ lang }: { lang: FiLang }) {
   const c = getFinlandContent(lang);
-  const [allProjects, testimonials] = await Promise.all([getProjects(), getFeaturedTestimonials()]);
+  const allProjects = await getProjects();
   const projects = collectProjects(lang, allProjects);
   const caseStudies = finlandCaseStudies.map((s) => projects[s]).filter(Boolean) as FiProject[];
-  const reviews = collectTestimonials(projects, allProjects, testimonials);
+  const reviews = collectTestimonials(projects, allProjects);
 
   const industries: IndustryTile[] = c.industries.map((ind) => {
     const p = ind.proofProject ? projects[ind.proofProject] : undefined;

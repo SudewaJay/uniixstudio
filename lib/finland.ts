@@ -10,8 +10,9 @@
 
 // ---------------------------------------------------------------------------
 // PLACEHOLDERS — search the repo for "FINLAND_PLACEHOLDER" to find them all.
-// While any required value still starts with "[" the page renders `noindex`
-// and stays out of the sitemap (see `finlandHasPlaceholders`).
+// While any required value still starts with "[" both pages return 404, links
+// to them are dropped from the nav and footer, and they stay out of the sitemap
+// (see `finlandHasPlaceholders`).
 // ---------------------------------------------------------------------------
 
 export const finlandPartner = {

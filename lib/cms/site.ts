@@ -1,6 +1,7 @@
 import 'server-only'
 import type { About, Footer, Homepage, Nav, Setting } from '@/payload-types'
 import { site } from '@/lib/content'
+import { finlandHasPlaceholders } from '@/lib/finland'
 import { cmsQuery } from './cache'
 import { imageSrc, resolveImage, str, type ResolvedImage } from './helpers'
 import { getPayloadClient } from './payload'
@@ -116,15 +117,19 @@ export type NavItem = {
 }
 export type NavData = { items: NavItem[]; cta: { label: string; href: string } }
 
+/** Editors can link to /finland in the CMS; hide those links while the page is offline. */
+const isLiveLink = ({ href }: { href?: string | null }) =>
+  !(finlandHasPlaceholders && /^\/finland(\/|$)/.test(href ?? ''))
+
 export function getNav(): Promise<NavData> {
   return cmsQuery(['global', 'nav'], [globalTag('nav')], async (draft) => {
     const n = await readGlobal<Nav>('nav', draft)
     return {
-      items: (n.items ?? []).map((i) => ({
+      items: (n.items ?? []).filter(isLiveLink).map((i) => ({
         label: i.label,
         href: i.href,
         newTab: Boolean(i.openInNewTab),
-        children: (i.children ?? []).map((c) => ({ label: c.label, href: c.href, description: str(c.description) })),
+        children: (i.children ?? []).filter(isLiveLink).map((c) => ({ label: c.label, href: c.href, description: str(c.description) })),
       })),
       cta: { label: n.ctaLabel || 'Start a project', href: n.ctaHref || '/contact' },
     }
@@ -165,7 +170,7 @@ export function getFooter(): Promise<FooterData> {
       ctaLabel: str(f.ctaLabel),
       ctaHref: str(f.ctaHref),
       description: str(f.description),
-      links: toLinks(f.links),
+      links: toLinks(f.links).filter(isLiveLink),
       showLocations: f.showLocations !== false,
       legalLinks: withPrivacyPolicy(toLinks(f.legalLinks)),
       copyright: str(f.copyright),
