@@ -3,21 +3,22 @@
  *
  * One place for every analytics ID. IDs come from CMS Site Settings →
  * Analytics, falling back to env vars (NEXT_PUBLIC_GA_ID,
- * NEXT_PUBLIC_CLARITY_ID, NEXT_PUBLIC_META_PIXEL_ID). Nothing loads when
- * unset.
+ * NEXT_PUBLIC_CLARITY_ID, NEXT_PUBLIC_META_PIXEL_ID). GA4 also has a default
+ * in lib/content.ts; Clarity and Meta Pixel load nothing when unset.
  *
  * Loaded with strategy="lazyOnload" (after the load event, during idle time).
  * gtag.js alone is ~190KB and was the largest long task on mobile when it ran
  * afterInteractive; deferring it keeps it out of TBT/LCP.
  */
 import Script from "next/script";
+import { site } from "@/lib/content";
 import type { SiteSettings } from "@/lib/cms/site";
 
 /** IDs are interpolated into inline scripts, so only accept safe characters. */
 const safeId = (id: string | undefined) => (id && /^[A-Za-z0-9_-]+$/.test(id) ? id : undefined);
 
 export default function ThirdPartyScripts({ analytics }: { analytics: SiteSettings["analytics"] }) {
-  const GA_ID = safeId(analytics.gaId ?? process.env.NEXT_PUBLIC_GA_ID);
+  const GA_ID = safeId(analytics.gaId || process.env.NEXT_PUBLIC_GA_ID || site.gaId);
   const CLARITY_ID = safeId(analytics.clarityId ?? process.env.NEXT_PUBLIC_CLARITY_ID);
   const PIXEL_ID = safeId(analytics.metaPixelId ?? process.env.NEXT_PUBLIC_META_PIXEL_ID);
   return (

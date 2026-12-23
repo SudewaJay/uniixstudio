@@ -2,7 +2,7 @@ import 'server-only'
 import type { Where } from 'payload'
 import type { BlogPost as CmsBlogPost, Pillar } from '@/payload-types'
 import type { BlogPost } from '@/lib/blog-fs'
-import { isMergedPost } from '@/lib/blog-decisions.mjs'
+import { isHeldPost, isMergedPost } from '@/lib/blog-decisions.mjs'
 import { cmsQuery, readOpts } from './cache'
 import { docs, isDoc, isoDate, resolveImage, richTextToMarkdown, str } from './helpers'
 import { getPayloadClient } from './payload'
@@ -79,7 +79,7 @@ export function getPosts(): Promise<BlogPost[]> {
     })
     // `select` omits the body; toPost(…, false) never reads it. Merged posts
     // 301 to their target, so they're never listed or linked.
-    const live = res.docs.filter((d) => !isMergedPost(d.slug))
+    const live = res.docs.filter((d) => !isMergedPost(d.slug) && (draft || !isHeldPost(d.slug)))
     return Promise.all(live.map((d) => toPost(d as CmsBlogPost, false)))
   })
 }
@@ -94,6 +94,7 @@ export function getPost(slug: string): Promise<BlogPost | undefined> {
       depth: 2,
       limit: 1,
     })
+    if (!draft && isHeldPost(slug)) return undefined
     return res.docs[0] ? toPost(res.docs[0], true) : undefined
   })
 }

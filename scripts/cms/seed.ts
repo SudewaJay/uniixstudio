@@ -37,7 +37,6 @@ import {
   clients as clientData,
   services as pillarCopy,
   projects as legacyProjects,
-  testimonials as testimonialData,
   process as processData,
   whyPoints as whyData,
 } from '../../lib/content'
@@ -369,9 +368,6 @@ async function seedProjects() {
 }
 
 async function seedSimpleCollections() {
-  for (const [i, t] of testimonialData.entries()) {
-    await upsert('testimonials', { name: { equals: t.name } }, { ...t, featured: true, displayOrder: i })
-  }
   for (const [i, c] of clientData.entries()) {
     await upsert('clients', { name: { equals: c.name } }, {
       name: c.name,

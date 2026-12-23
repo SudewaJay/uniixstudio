@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module';
 import { withPayload } from '@payloadcms/next/withPayload';
 import { seoRedirects } from './redirects.mjs';
-import { blogMergeRedirects } from './lib/blog-decisions.mjs';
+import { blogHeldRedirects, blogMergeRedirects } from './lib/blog-decisions.mjs';
 
 const require = createRequire(import.meta.url);
 
@@ -109,6 +109,8 @@ const nextConfig = {
       ...seoRedirects,
       // Blog posts merged into a stronger post (lib/blog-decisions.mjs).
       ...blogMergeRedirects,
+      // Posts taken offline until their placeholder figures are filled in.
+      ...blogHeldRedirects,
     ];
   },
   async rewrites() {

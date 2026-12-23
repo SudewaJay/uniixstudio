@@ -22,6 +22,13 @@ export const site = {
     addressCountry: "LK",
     geo: { lat: 7.0744, lng: 79.8919 },
   },
+  /**
+   * GA4 measurement ID. Public by design (it ships in the page HTML), so it is
+   * the last-resort default here: losing an env var in a hosting move must not
+   * silently switch analytics off again, as happened in December 2026.
+   * CMS Site Settings, then NEXT_PUBLIC_GA_ID, still take priority.
+   */
+  gaId: "G-JFLVMPFLKR",
   /** Build an absolute canonical URL for a page path. */
   canonical: (path: string = "/") => {
     const clean = path.startsWith("/") ? path : `/${path}`;
@@ -265,39 +272,6 @@ export const projects = [
       "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=1600&q=80&auto=format&fit=crop",
     tags: ["Brand Identity", "Motion Graphics"],
     audienceTier: "startup",
-  },
-];
-
-export const testimonials = [
-  {
-    quote:
-      "Uniix completely transformed our online presence. Traffic tripled within two months of relaunch — their local SEO knowledge is unmatched.",
-    headline: "Traffic tripled in two months.",
-    name: "Roshan Perera",
-    role: "Director · Retail Brand, Colombo",
-    initial: "R",
-    project: "Performance Marketing",
-    year: "2024",
-  },
-  {
-    quote:
-      "Finally, an agency that explains things clearly and delivers on time. The rebrand they did is something we're genuinely proud of.",
-    headline: "A rebrand we're proud of.",
-    name: "Nadeesha Fernando",
-    role: "Founder · Hospitality Group",
-    initial: "N",
-    project: "Brand Identity",
-    year: "2024",
-  },
-  {
-    quote:
-      "From identity to website to ads — having one team handle all of it is the reason our launch actually worked. Worth every rupee.",
-    headline: "One team, one launch.",
-    name: "Amal Jayasuriya",
-    role: "Co-founder · Tech Startup",
-    initial: "A",
-    project: "Brand · Web · Growth",
-    year: "2023",
   },
 ];
 
